@@ -10,6 +10,7 @@ Tarayıcıda oynanan, HTML ile yazdığım oyunlar.
 | 💦 YV Su Savaşı | [▶ Oyna](https://yagmursendag.github.io/oyunlar/yv-savas/) | İki takımlı su savaşı: karakterini ve haritanı tasarla, 2D/3D oyna. İki kişilik, klavyeyle. |
 | 🍔 YV Mini Restoran | [▶ Oyna](https://yagmursendag.github.io/oyunlar/yv-yemek/) | Yemek oyunu: siparişleri sırayla hazırla, müşterileri mutlu et. Telefona uygulama gibi kurulur. |
 | ➜ Ok Çıkar | [▶ Oyna](https://yagmursendag.github.io/oyunlar/yv-ok/) | Oklara dokun, kendi yönünde kayıp çıksınlar; önü kapalıysa can kaybedersin. 5 renk teması, telefona kurulur. |
+| 🦷 YV Diş Doktoru | [▶ Oyna](https://yagmursendag.github.io/oyunlar/yv-disci/) | Dişleri fırçala, çürükleri matkapla aç, dolgu yap; hastanın canını yakma. Telefonda da oynanır. |
 
 📱 **Telefonda uygulama gibi:** Güzellik Salonu'nu telefonda aç. Android'de Chrome menüsünden "Ana ekrana ekle", iPhone'da Safari'de Paylaş → "Ana Ekrana Ekle" de.
 
