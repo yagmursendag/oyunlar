@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#d6f1f7">
+<title>YV Diş Doktoru</title>
+<style>
+  :root { --bg:#d6f1f7; --card:#ffffff; --ink:#23404a; --soft:#5d7f8a; --acc:#18a0c2; --line:#a9dbe7; --bad:#e0476a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,Segoe UI,sans-serif;
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:10px 12px; user-select:none; -webkit-user-select:none; }
+  header { width:100%; max-width:800px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  h1 { font-size:22px; margin:0; color:var(--acc); }
+  .stat { font-size:15px; color:var(--soft); } .stat b { color:var(--ink); }
+  #moodWrap { display:flex; align-items:center; gap:6px; font-size:20px; }
+  #moodBar { width:120px; height:14px; background:#fff; border:2px solid var(--line); border-radius:9px; overflow:hidden; }
+  #moodFill { height:100%; width:100%; background:#4cc38a; transition:width .15s, background .15s; }
+  .wrap { position:relative; width:100%; max-width:800px; }
+  #c { width:100%; height:auto; display:block; background:#bfe9f2; border-radius:18px; border:3px solid var(--line); touch-action:none; cursor:none; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; width:100%; max-width:800px; }
+  .tool { flex:1 1 104px; max-width:140px; background:var(--card); color:var(--ink); border:3px solid var(--line); border-radius:16px;
+          padding:6px 4px; font-size:14px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; }
+  .tool canvas { width:100%; max-width:100px; height:auto; display:block; }
+  .tool.on { border-color:var(--acc); background:#e6f8fc; font-weight:700; }
+  #hint { margin-top:8px; min-height:22px; text-align:center; color:var(--soft); font-size:15px; }
+  #ov { position:absolute; inset:0; background:rgba(214,241,247,.93); border-radius:18px; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:12px; text-align:center; padding:16px; }
+  #ov h2 { margin:0; font-size:30px; color:var(--acc); }
+  #ov p { margin:0; color:var(--ink); font-size:17px; line-height:1.4; }
+  #ov button { background:var(--acc); color:#fff; border:none; font-weight:700; font-size:18px; padding:12px 28px; border-radius:14px; cursor:pointer; font-family:inherit; }
+  #menu, #shop { width:100%; max-width:800px; display:none; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+  #game { width:100%; max-width:800px; display:flex; flex-direction:column; align-items:center; }
+  #game header, #game .wrap, #game .tools { width:100%; }
+  .big { background:var(--acc); color:#fff; border:none; font-weight:700; font-size:22px; padding:14px 36px; border-radius:18px; cursor:pointer; font-family:inherit; box-shadow:0 4px 0 #0f7a94; min-width:240px; }
+  .big.alt { background:#f2a93b; box-shadow:0 4px 0 #b97510; }
+  .big:active { transform:translateY(3px); box-shadow:0 1px 0 #0f7a94; }
+  .small { background:#fff; color:var(--ink); border:3px solid var(--line); padding:6px 14px; border-radius:12px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .coinbox { font-size:20px; font-weight:700; }
+  #docBig { width:200px; height:230px; background:radial-gradient(circle at 50% 40%, #fff, #bfe9f2); border-radius:50% / 45%; border:4px solid var(--line); }
+  #docShop { width:100px; height:115px; }
+  #docMini { width:44px; height:50px; vertical-align:middle; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .tabs .small.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  #shopGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; width:100%; }
+  .card { background:#fff; border:3px solid var(--line); border-radius:16px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .card canvas { width:90px; height:104px; } .card canvas.tl { width:130px; height:60px; }
+  .card b { font-size:14px; } .card i { font-size:12px; color:var(--soft); font-style:normal; min-height:30px; }
+  .card button { width:100%; padding:7px; border-radius:10px; border:none; font-weight:700; font-family:inherit; cursor:pointer; background:var(--acc); color:#fff; font-size:14px; }
+  .card button:disabled { background:#cfdde3; color:#7b929b; cursor:default; }
+  .card.on { border-color:var(--acc); background:#e6f8fc; }
+  .sw { display:inline-block; width:38px; height:38px; border-radius:50%; border:4px solid #fff; box-shadow:0 0 0 2px var(--line); cursor:pointer; margin:4px; }
+  .sw.on { box-shadow:0 0 0 4px var(--acc); }
+  .rbar { width:260px; height:12px; background:#fff; border:2px solid var(--line); border-radius:8px; overflow:hidden; }
+  .rbar div { height:100%; width:0; background:#f2a93b; transition:width .3s; }
+  .big.gift { background:#e0476a; box-shadow:0 4px 0 #a02a4a; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.04); } }
+  #tasks { width:100%; max-width:520px; background:#fff; border:3px solid var(--line); border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:6px; text-align:left; }
+  .task { display:flex; align-items:center; gap:8px; font-size:14px; } .task span { flex:1; }
+  .tbar { width:70px; height:10px; background:#e3eef2; border-radius:6px; overflow:hidden; } .tbar div { height:100%; background:#4cc38a; }
+  .task em { min-width:68px; text-align:right; font-style:normal; color:var(--soft); } #tasks i { font-size:12px; color:var(--soft); font-style:normal; }
+</style>
+</head>
+<body>
+<div id="menu">
+  <h1 style="font-size:34px">🦷 YV Diş Doktoru</h1>
+  <canvas id="docBig" width="400" height="460"></canvas>
+  <div class="coinbox">🪙 <span id="mcoins">0</span> · Hasta <span id="mlevel">1</span></div>
+  <div id="rank" style="font-size:17px"></div>
+  <div class="rbar"><div id="rankFill"></div></div>
+  <div id="streak" style="color:var(--soft);font-size:14px"></div>
+  <button class="big gift" id="giftBtn" style="display:none"></button>
+  <button class="big" id="playBtn">▶ Oyna</button>
+  <button class="big alt" id="shopBtn">🛒 Mağaza</button>
+  <div id="tasks"></div>
+  <button class="small" id="resetBtn">Baştan başla</button>
+  <p style="max-width:520px;color:var(--soft);font-size:15px;margin:0">Hastaların dişlerini tedavi et, 🪙 kazan. Mağazadan kıyafet ve yeni malzemeler al!</p>
+</div>
+<div id="shop">
+  <div style="display:flex;width:100%;justify-content:space-between;align-items:center">
+    <button class="small" id="shopBack">← Ana ekran</button><b style="font-size:22px;color:var(--acc)">🛒 Mağaza</b><span class="coinbox">🪙 <span id="scoins">0</span></span>
+  </div>
+  <canvas id="docShop" width="200" height="230"></canvas>
+  <div class="tabs" id="tabs"></div>
+  <div id="shopGrid"></div>
+</div>
+<div id="game" style="display:none">
+<header>
+  <h1><button class="small" id="homeBtn">🏠</button> <canvas id="docMini" width="88" height="100"></canvas> 🦷 YV Diş Doktoru</h1>
+  <div class="stat">Hasta <b id="lvl">1</b> · 🪙 <b id="coins">0</b></div>
+  <div id="moodWrap"><span id="moodIco">😊</span><div id="moodBar"><div id="moodFill"></div></div></div>
+</header>
+<div class="wrap">
+  <canvas id="c" width="800" height="520"></canvas>
+  <div id="ov" style="display:none"></div>
+</div>
+<div class="tools">
+  <button class="tool on" data-t="brush"><canvas width="100" height="46"></canvas>Fırça</button>
+  <button class="tool" data-t="scaler"><canvas width="100" height="46"></canvas>Kazıyıcı</button>
+  <button class="tool" data-t="drill"><canvas width="100" height="46"></canvas>Matkap</button>
+  <button class="tool" data-t="fill"><canvas width="100" height="46"></canvas>Dolgu</button>
+  <button class="tool" data-t="forceps"><canvas width="100" height="46"></canvas>Pens</button>
+  <button class="tool" data-t="implant"><canvas width="100" height="46"></canvas>İmplant</button>
+  <button class="tool" data-t="braces"><canvas width="100" height="46"></canvas>Diş teli</button>
+</div>
+<div id="hint"></div>
+</div>
+
+<script>
+// ---- Setup ----
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 800, H = 520;
+const $ = id => document.getElementById(id);
+const HINTS = {
+  brush:   'Fırçayı sarı lekelerin üstünde gezdir.',
+  scaler:  'Kazıyıcıyı gri-kahverengi diş taşının üstünde basılı tut.',
+  drill:   'Matkabı çürük dişin üstünde basılı tut.',
+  fill:    'Matkapla açılan deliğe dokun: dolgu yap.',
+  forceps: 'Pensi simsiyah çürük dişin üstünde basılı tut: diş çıkar.',
+  implant: 'Diş çıkan boşluğa dokun: implant tak.',
+  braces:  'Mavi çerçeveli dişlere dokun: braket tak. Hepsi takılınca tel gerilir.'
+};
+// Every patient is made at random, so a new face comes every time
+const SKINS = ['#ffd9b8', '#f2c397', '#ffe2c8', '#e8b58a', '#fbd0b0', '#d9a273', '#c68c5e', '#f6d3b0'];
+const HAIRS = ['#1a1a1a', '#222222', '#3a2418', '#5a3420', '#7a4a22', '#a8321f', '#d99a3c', '#e8c872', '#9a9a9a'];
+const EYES = ['#6b4a2a', '#3a2a22', '#3f8fc0', '#4a7a3a', '#7a5a2a', '#5a8a5a'];
+const SHIRTS = ['#e86a92', '#3b7dd8', '#7bc67b', '#f0a030', '#9b6ad8', '#e0476a', '#2fb5a8', '#f06a4a', '#5a6ad8', '#c8a0f0'];
+const GIRLS = ['Ayşe', 'Zeynep', 'Elif', 'Deniz', 'Defne', 'Selin', 'Ecrin', 'Naz', 'Melis', 'Ceren', 'Asya', 'Ela', 'İpek', 'Büşra', 'Nehir', 'Yasemin', 'Duru', 'Mira', 'Su', 'Eylül'];
+const BOYS = ['Mehmet', 'Can', 'Ali', 'Efe', 'Emir', 'Kaan', 'Burak', 'Mert', 'Arda', 'Berk', 'Yusuf', 'Eren', 'Kerem', 'Onur', 'Barış', 'Deniz', 'Ozan', 'Çınar', 'Umut', 'Tolga'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let usedNames = [];
+function makePatient() {
+  const girl = Math.random() < .5, all = girl ? GIRLS : BOYS;
+  let pool = all.filter(n => !usedNames.includes(n));
+  if (!pool.length) { usedNames = usedNames.filter(n => !all.includes(n)); pool = all; } // everybody came once: start again
+  const name = pick(pool); usedNames.push(name);
+  const hair = pick(HAIRS);
+  return {
+    name, skin: pick(SKINS), hair, eye: pick(EYES), shirt: pick(SHIRTS),
+    style: girl ? pick(['long', 'long', 'bun', 'short']) : 'short',
+    lip: girl ? pick(['#d9506e', '#e0607a', '#d94a6a', '#c9506a', '#e8708a']) : pick(['#c0605a', '#b85a4a', '#b8505a', '#c46a5a']),
+    lash: girl, stache: !girl && Math.random() < .3,
+    glasses: Math.random() < (hair === '#9a9a9a' ? .6 : .25)
+  };
+}
+let patient = makePatient();
+
+let level = 1, tool = 'brush', mood = 100, state = 'menu';
+let teeth = [], floaters = [], bubbles = [], sparks = [];
+let down = false, px = -99, py = -99, shake = 0, t0 = 0, drillSnd = 0, tearT = 0;
+// ---- Saved game: coins, bought items, outfit, progress ----
+let S = { coins: 0, level: 1, owned: ['coat_beyaz', 'hat_yok', 'acc_yok'], equip: { coat: 'coat_beyaz', hat: 'hat_yok', acc: 'acc_yok' }, skin: '#ffd9b8', hair: '#5a3420', style: 'short', stats: {}, streak: { last: '', count: 0 }, daily: null };
+try {
+  const raw = JSON.parse(localStorage.getItem('yvDisci') || 'null');
+  if (raw) S = Object.assign(S, raw, { equip: Object.assign(S.equip, raw.equip || {}) });
+  else S.coins = +localStorage.getItem('yvDisciCoins') || 0;
+} catch (e) {}
+let coins = S.coins, fillBonus = 0;
+level = S.level || 1;
+function save() { S.coins = coins; S.level = level; try { localStorage.setItem('yvDisci', JSON.stringify(S)); } catch (e) {} }
+const has = id => S.owned.includes(id);
+
+// ---- Ranks, daily gift and daily tasks ----
+const RANKS = [
+  { at: 0, name: 'Stajyer' },
+  { at: 5, name: 'Asistan', coins: 50 },
+  { at: 15, name: 'Diş Hekimi', coins: 80, item: 'coat_mavi' },
+  { at: 30, name: 'Uzman', coins: 120, item: 'hat_ayna' },
+  { at: 60, name: 'Profesör', coins: 200, item: 'acc_steto' },
+  { at: 100, name: 'Başhekim', coins: 400, item: 'hat_tac' }
+];
+const TASKS = [
+  { k: 'patients', t: 'Hasta tedavi et', need: 3, r: 40 }, { k: 'perfect', t: '3 yıldızla hasta bitir', need: 2, r: 50 },
+  { k: 'plaque', t: 'Fırçayla plak temizle', need: 6, r: 30 }, { k: 'scaled', t: 'Diş taşı kazı', need: 3, r: 30 },
+  { k: 'fills', t: 'Dolgu yap', need: 4, r: 40 }, { k: 'pulled', t: 'Çürük diş çek', need: 1, r: 40 },
+  { k: 'implants', t: 'İmplant tak', need: 1, r: 40 }, { k: 'braces', t: 'Braket tak', need: 4, r: 40 }
+];
+const GIFTS = [20, 30, 40, 50, 70, 100, 150]; // coins for day 1..7 of the streak, then it starts again
+const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const todayKey = () => dayKey(new Date());
+const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+function rankIndex() { let r = 0; RANKS.forEach((q, i) => { if ((S.stats.patients || 0) >= q.at) r = i; }); return r; }
+function ensureDaily() { // a new day brings 3 new random tasks
+  if (!S.daily || S.daily.date !== todayKey()) {
+    S.daily = { date: todayKey(), prog: {}, bonus: false, tasks: TASKS.slice().sort(() => Math.random() - .5).slice(0, 3).map(q => ({ k: q.k, t: q.t, need: q.need, r: q.r, claimed: false })) };
+    save();
+  }
+}
+function track(k, n) { n = n || 1; ensureDaily(); S.stats[k] = (S.stats[k] || 0) + n; S.daily.prog[k] = (S.daily.prog[k] || 0) + n; save(); }
+const giftAvailable = () => S.streak.last !== todayKey();
+function giftInfo() { const next = S.streak.last === yesterdayKey() ? S.streak.count + 1 : 1; return { next, coins: GIFTS[(next - 1) % 7] }; }
+function claimGift() { const g = giftInfo(); S.streak = { last: todayKey(), count: g.next }; coins += g.coins; save(); happy(); showMenu(); }
+function claimTask(i) {
+  const tk = S.daily.tasks[i];
+  if (tk.claimed || (S.daily.prog[tk.k] || 0) < tk.need) return;
+  tk.claimed = true; coins += tk.r;
+  if (S.daily.tasks.every(x => x.claimed) && !S.daily.bonus) { S.daily.bonus = true; coins += 50; } // bonus for finishing all three
+  save(); happy(); showMenu();
+}
+function renderMenuExtras() {
+  ensureDaily();
+  const ri = rankIndex(), cur = RANKS[ri], nxt = RANKS[ri + 1], p = S.stats.patients || 0;
+  $('rank').innerHTML = '🏅 <b>' + cur.name + '</b>' + (nxt ? ' · sonraki: ' + nxt.name + ' (' + p + '/' + nxt.at + ' hasta)' : ' · en yüksek rütbe!');
+  $('rankFill').style.width = (nxt ? Math.min(100, (p - cur.at) / (nxt.at - cur.at) * 100) : 100) + '%';
+  const gb = $('giftBtn');
+  if (giftAvailable()) { const g = giftInfo(); gb.style.display = 'block'; gb.textContent = '🎁 Günlük ödül: +' + g.coins + ' 🪙 (seri: ' + g.next + '. gün)'; } else gb.style.display = 'none';
+  $('streak').textContent = S.streak.count ? '🔥 Seri: ' + S.streak.count + ' gün' + (giftAvailable() ? '' : ' · yarın tekrar gel!') : '';
+  $('tasks').innerHTML = '<b>📋 Günlük görevler</b>' + S.daily.tasks.map((tk, i) => {
+    const got = Math.min(tk.need, S.daily.prog[tk.k] || 0), done = got >= tk.need;
+    return '<div class="task"><span>' + tk.t + ' (' + got + '/' + tk.need + ')</span><div class="tbar"><div style="width:' + (got / tk.need * 100) + '%"></div></div>' +
+      (tk.claimed ? '<em>✓ alındı</em>' : done ? '<button class="small" data-i="' + i + '">+' + tk.r + ' 🪙 al</button>' : '<em>🪙 ' + tk.r + '</em>') + '</div>';
+  }).join('') + '<i>Üçünü de alırsan +50 🪙 bonus!</i>';
+  $('tasks').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => claimTask(+b.dataset.i));
+}
+
+// ---- Shop items ----
+const ITEMS = [
+  { id: 'coat_beyaz', cat: 'coat', name: 'Beyaz önlük', price: 0, color: '#ffffff' },
+  { id: 'coat_mavi', cat: 'coat', name: 'Mavi önlük', price: 100, color: '#7cc2f5' },
+  { id: 'coat_pembe', cat: 'coat', name: 'Pembe önlük', price: 100, color: '#f7a1c6' },
+  { id: 'coat_yesil', cat: 'coat', name: 'Yeşil önlük', price: 100, color: '#86d9a3' },
+  { id: 'coat_mor', cat: 'coat', name: 'Mor önlük', price: 150, color: '#b9a0f2' },
+  { id: 'coat_altin', cat: 'coat', name: 'Altın önlük', price: 400, color: '#f3cc55' },
+  { id: 'coat_kirmizi', cat: 'coat', name: 'Kırmızı önlük', price: 120, color: '#f26d6d' },
+  { id: 'coat_turuncu', cat: 'coat', name: 'Turuncu önlük', price: 120, color: '#f7a85a' },
+  { id: 'coat_turkuaz', cat: 'coat', name: 'Turkuaz önlük', price: 150, color: '#5fd6d0' },
+  { id: 'coat_siyah', cat: 'coat', name: 'Siyah önlük', price: 200, color: '#4a4f5c' },
+  { id: 'hat_yok', cat: 'hat', name: 'Şapkasız', price: 0 },
+  { id: 'hat_mavi', cat: 'hat', name: 'Mavi bone', price: 80, color: '#5aa8e8' },
+  { id: 'hat_pembe', cat: 'hat', name: 'Pembe bone', price: 80, color: '#f58ab8' },
+  { id: 'hat_ayna', cat: 'hat', name: 'Kafa aynası', price: 120 },
+  { id: 'hat_tac', cat: 'hat', name: 'Altın taç', price: 300 },
+  { id: 'hat_kirmizi', cat: 'hat', name: 'Kırmızı bone', price: 80, color: '#e85a5a' },
+  { id: 'hat_kedi', cat: 'hat', name: 'Kedi kulağı', price: 150 },
+  { id: 'hat_kovboy', cat: 'hat', name: 'Kovboy şapkası', price: 200 },
+  { id: 'acc_yok', cat: 'acc', name: 'Aksesuarsız', price: 0 },
+  { id: 'acc_maske', cat: 'acc', name: 'Maske', price: 60 },
+  { id: 'acc_gozluk', cat: 'acc', name: 'Gözlük', price: 90 },
+  { id: 'acc_rozet', cat: 'acc', name: 'Kalp rozeti', price: 70 },
+  { id: 'acc_steto', cat: 'acc', name: 'Steteskop', price: 150 },
+  { id: 'acc_papyon', cat: 'acc', name: 'Papyon', price: 70 },
+  { id: 'acc_kulaklik', cat: 'acc', name: 'Kulaklık', price: 120 },
+  { id: 'acc_cicek', cat: 'acc', name: 'Saç çiçeği', price: 60 },
+  { id: 'acc_biyik', cat: 'acc', name: 'Komik bıyık', price: 80 },
+  { id: 'up_firca', cat: 'mat', name: 'Elektrikli fırça', desc: 'Plağı 2 kat hızlı temizler', price: 150, tool: 'brush' },
+  { id: 'up_matkap', cat: 'mat', name: 'Turbo matkap', desc: 'Çürüğü çok daha hızlı açar', price: 200, tool: 'drill' },
+  { id: 'up_kazi', cat: 'mat', name: 'Ultrasonik kazıyıcı', desc: 'Diş taşı 2 kat hızlı gider', price: 200, tool: 'scaler' },
+  { id: 'up_anestezi', cat: 'mat', name: 'Anestezi', desc: 'Hastanın canı 2 kat az yanar', price: 250, emoji: '💉' },
+  { id: 'up_altin', cat: 'mat', name: 'Altın dolgu', desc: 'Dolgular altın olur, her dolguda +3 🪙', price: 300, emoji: '🥇' },
+  { id: 'up_beyaz', cat: 'mat', name: 'Beyazlatma jeli', desc: 'Her hastadan +10 🪙 bahşiş', price: 300, emoji: '✨' },
+  { id: 'up_elmas', cat: 'mat', name: 'Elmaslı diş teli', desc: 'Her braket +5 🪙, elmas gibi parlar', price: 350, emoji: '💎' },
+  { id: 'up_pens', cat: 'mat', name: 'Altın pens', desc: 'Çürük dişi 2 kat hızlı çeker', price: 200, tool: 'forceps' },
+  { id: 'up_implant', cat: 'mat', name: 'Titanyum implant', desc: 'Her implantta +8 🪙', price: 250, tool: 'implant' },
+  { id: 'up_sans', cat: 'mat', name: 'Şans yıldızı', desc: '3 yıldız alınca +15 🪙', price: 250, emoji: '⭐' }
+];
+
+// ---- Sound ----
+let ac;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ac && ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function beep(f, d, type, v) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.value = f; g.gain.value = v || 0.08;
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
+  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + d);
+}
+const happy = () => [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, .15), i * 90));
+
+// ---- The doctor (you!) with outfits ----
+function drawDoctor(c, w, h, o) {
+  o = o || {};
+  const coatItem = ITEMS.find(i => i.id === (o.coat || S.equip.coat)), coat = coatItem.color, hat = o.hat || S.equip.hat, acc = o.acc || S.equip.acc;
+  const skin = S.skin, hair = S.hair, line = shade(skin, .5);
+  const E = (x, y, rx, ry, f, s, lw) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = lw || 2; c.stroke(); } };
+  c.clearRect(0, 0, w, h); c.save(); c.scale(w / 200, h / 230); c.lineJoin = 'round'; c.lineCap = 'round';
+  if (S.style === 'long') E(100, 110, 54, 68, hair, shade(hair, .5), 3);
+  // coat, shirt and lapels
+  c.beginPath(); c.ellipse(100, 240, 96, 80, 0, Math.PI, 0); c.fillStyle = coat; c.fill(); c.strokeStyle = shade(coat, .6); c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#3aa0c8'; c.beginPath(); c.moveTo(82, 166); c.lineTo(118, 166); c.lineTo(100, 204); c.closePath(); c.fill();
+  c.strokeStyle = shade(coat, .6); c.lineWidth = 3; c.beginPath(); c.moveTo(82, 166); c.lineTo(98, 214); c.moveTo(118, 166); c.lineTo(102, 214); c.stroke();
+  c.fillStyle = shade(skin, .88); c.fillRect(88, 138, 24, 32);
+  E(58, 106, 8, 12, skin, line, 2); E(142, 106, 8, 12, skin, line, 2); E(100, 100, 43, 49, skin, line, 3);
+  c.beginPath(); c.moveTo(55, 100); c.bezierCurveTo(50, 28, 150, 28, 145, 100); c.bezierCurveTo(136, 78, 118, 70, 100, 72); c.bezierCurveTo(82, 70, 64, 78, 55, 100); c.closePath();
+  c.fillStyle = hair; c.fill(); c.strokeStyle = shade(hair, .5); c.lineWidth = 3; c.stroke();
+  if (S.style === 'long') { E(50, 128, 8, 34, hair, shade(hair, .5), 2); E(150, 128, 8, 34, hair, shade(hair, .5), 2); }
+  // face
+  E(83, 106, 5, 7, '#2a1d17'); E(117, 106, 5, 7, '#2a1d17'); E(81, 103, 1.8, 2.2, '#fff'); E(115, 103, 1.8, 2.2, '#fff');
+  E(70, 122, 8, 5, 'rgba(255,110,140,.4)'); E(130, 122, 8, 5, 'rgba(255,110,140,.4)'); E(100, 115, 3, 2.4, shade(skin, .85));
+  c.strokeStyle = '#8a3b3b'; c.lineWidth = 3; c.beginPath(); c.arc(100, 116, 13, .25 * Math.PI, .75 * Math.PI); c.stroke();
+  // hats
+  const hatItem = ITEMS.find(i => i.id === hat);
+  if (hat === 'hat_mavi' || hat === 'hat_pembe' || hat === 'hat_kirmizi') {
+    c.beginPath(); c.moveTo(53, 92); c.bezierCurveTo(48, 20, 152, 20, 147, 92); c.closePath(); c.fillStyle = hatItem.color; c.fill(); c.strokeStyle = shade(hatItem.color, .6); c.lineWidth = 3; c.stroke();
+    c.beginPath(); c.roundRect(50, 84, 100, 13, 6); c.fillStyle = shade(hatItem.color, .85); c.fill(); c.stroke();
+    E(84, 52, 14, 6, 'rgba(255,255,255,.35)');
+  } else if (hat === 'hat_kedi') {
+    c.strokeStyle = '#3a3a46'; c.lineWidth = 6; c.beginPath(); c.arc(100, 100, 46, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+    [[66, 1], [134, -1]].forEach(([x, s]) => { c.beginPath(); c.moveTo(x - 14 * s, 62); c.lineTo(x + 2 * s, 28); c.lineTo(x + 18 * s, 56); c.closePath(); c.fillStyle = '#3a3a46'; c.fill();
+      c.beginPath(); c.moveTo(x - 6 * s, 56); c.lineTo(x + 2 * s, 38); c.lineTo(x + 11 * s, 54); c.closePath(); c.fillStyle = '#f7a1c6'; c.fill(); });
+  } else if (hat === 'hat_kovboy') {
+    E(100, 66, 74, 13, '#a8743a', '#6b4720', 3);
+    c.beginPath(); c.moveTo(68, 64); c.quadraticCurveTo(66, 26, 100, 34); c.quadraticCurveTo(134, 26, 132, 64); c.closePath(); c.fillStyle = '#b9824a'; c.fill(); c.strokeStyle = '#6b4720'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#6b4720'; c.fillRect(69, 54, 62, 8);
+  } else if (hat === 'hat_ayna') {
+    c.strokeStyle = '#4a5560'; c.lineWidth = 6; c.beginPath(); c.arc(100, 100, 46, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+    const g = c.createRadialGradient(96, 58, 2, 100, 62, 17); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#9aa8b3'); E(100, 62, 17, 17, g, '#4a5560', 3); E(100, 62, 4, 4, '#2c343c');
+  } else if (hat === 'hat_tac') {
+    c.beginPath(); c.moveTo(62, 66); c.lineTo(66, 34); c.lineTo(84, 52); c.lineTo(100, 26); c.lineTo(116, 52); c.lineTo(134, 34); c.lineTo(138, 66); c.closePath();
+    c.fillStyle = '#f3c74a'; c.fill(); c.strokeStyle = '#b8860b'; c.lineWidth = 3; c.stroke(); E(100, 54, 5, 5, '#e0476a'); E(78, 58, 3.5, 3.5, '#4aa8e8'); E(122, 58, 3.5, 3.5, '#4aa8e8');
+  }
+  // accessories
+  if (acc === 'acc_maske') {
+    c.strokeStyle = '#7fb6cc'; c.lineWidth = 2; c.beginPath(); c.moveTo(62, 108); c.lineTo(51, 100); c.moveTo(138, 108); c.lineTo(149, 100); c.stroke();
+    c.beginPath(); c.moveTo(62, 108); c.quadraticCurveTo(100, 98, 138, 108); c.lineTo(136, 130); c.quadraticCurveTo(100, 152, 64, 130); c.closePath(); c.fillStyle = '#cfeefa'; c.fill(); c.stroke();
+    c.beginPath(); [114, 121, 128].forEach((y, k) => { c.moveTo(68 + k * 2, y); c.lineTo(132 - k * 2, y + (k ? 0 : 1)); }); c.stroke();
+  } else if (acc === 'acc_gozluk') {
+    E(83, 106, 15, 14, 'rgba(200,230,255,.28)', '#2b2f3a', 3); E(117, 106, 15, 14, 'rgba(200,230,255,.28)', '#2b2f3a', 3);
+    c.strokeStyle = '#2b2f3a'; c.lineWidth = 3; c.beginPath(); c.moveTo(98, 104); c.lineTo(102, 104); c.moveTo(68, 104); c.lineTo(58, 102); c.moveTo(132, 104); c.lineTo(142, 102); c.stroke();
+  } else if (acc === 'acc_papyon') {
+    c.fillStyle = '#e0476a'; c.strokeStyle = '#8a1f3a'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(100, 172); c.lineTo(76, 160); c.lineTo(76, 184); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(100, 172); c.lineTo(124, 160); c.lineTo(124, 184); c.closePath(); c.fill(); c.stroke(); E(100, 172, 6, 6, '#c2305a', '#8a1f3a', 2);
+  } else if (acc === 'acc_kulaklik') {
+    c.strokeStyle = '#33414d'; c.lineWidth = 6; c.beginPath(); c.arc(100, 100, 52, Math.PI * 1.02, Math.PI * 1.98); c.stroke();
+    E(52, 106, 10, 16, '#4aa8e8', '#33414d', 3); E(148, 106, 10, 16, '#4aa8e8', '#33414d', 3);
+  } else if (acc === 'acc_cicek') {
+    [[0, -9], [9, -3], [5, 8], [-5, 8], [-9, -3]].forEach(([dx, dy]) => E(128 + dx, 58 + dy, 7, 7, '#f7a1c6', '#c2305a', 1.5)); E(128, 58, 5, 5, '#f3c74a', '#b8860b', 1.5);
+  } else if (acc === 'acc_biyik') {
+    c.fillStyle = '#2a1d17';
+    [1, -1].forEach(d => { c.beginPath(); c.moveTo(100, 117); c.bezierCurveTo(100 - 12 * d, 111, 100 - 28 * d, 114, 100 - 34 * d, 122); c.bezierCurveTo(100 - 24 * d, 120, 100 - 12 * d, 122, 100, 121); c.fill(); });
+  } else if (acc === 'acc_rozet') {
+    c.fillStyle = '#e0476a'; c.beginPath(); c.moveTo(138, 198); c.bezierCurveTo(122, 187, 129, 174, 138, 183); c.bezierCurveTo(147, 174, 154, 187, 138, 198); c.fill();
+  } else if (acc === 'acc_steto') {
+    c.strokeStyle = '#33414d'; c.lineWidth = 4; c.beginPath(); c.moveTo(84, 150); c.bezierCurveTo(78, 192, 122, 192, 116, 150); c.stroke();
+    c.beginPath(); c.moveTo(100, 190); c.lineTo(100, 210); c.stroke(); E(100, 217, 8, 8, '#c9d3da', '#33414d', 3); E(84, 149, 3.5, 3.5, '#c9d3da'); E(116, 149, 3.5, 3.5, '#c9d3da');
+  }
+  c.restore();
+}
+function drawDocMini() { drawDoctor($('docMini').getContext('2d'), 88, 100); }
+
+// ---- Screens: main menu, shop, game ----
+function show(v) { ['menu', 'shop', 'game'].forEach(k => { $(k).style.display = k === v ? 'flex' : 'none'; }); }
+function showMenu() {
+  state = 'menu'; show('menu'); $('mcoins').textContent = coins; $('mlevel').textContent = level;
+  drawDoctor($('docBig').getContext('2d'), 400, 460); renderMenuExtras();
+}
+function startGame() { show('game'); drawDocMini(); drawIcons(); newLevel(); }
+let shopTab = 'coat';
+const TABS = [['coat', '👕 Önlük'], ['hat', '🎩 Şapka'], ['acc', '🕶️ Aksesuar'], ['mat', '🧰 Malzeme'], ['me', '🙂 Doktorum']];
+function openShop(tab) {
+  if (tab) shopTab = tab;
+  show('shop'); $('scoins').textContent = coins; drawDoctor($('docShop').getContext('2d'), 200, 230);
+  $('tabs').innerHTML = TABS.map(([k, n]) => '<button class="small' + (k === shopTab ? ' on' : '') + '" data-k="' + k + '">' + n + '</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => openShop(b.dataset.k));
+  const g = $('shopGrid'); g.innerHTML = '';
+  if (shopTab === 'me') { // free choices for your doctor
+    g.style.display = 'block';
+    const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin:auto;max-width:520px';
+    box.innerHTML = '<b>Ten rengi</b><div id="swSkin"></div><b>Saç rengi</b><div id="swHair"></div><b>Saç</b><div><button class="small" data-st="short">Kısa</button> <button class="small" data-st="long">Uzun</button></div>';
+    g.appendChild(box);
+    const mk = (id, list, key) => list.forEach(col => { const s = document.createElement('span'); s.className = 'sw' + (S[key] === col ? ' on' : ''); s.style.background = col; s.onclick = () => { S[key] = col; save(); openShop(); }; $(id).appendChild(s); });
+    mk('swSkin', SKINS, 'skin'); mk('swHair', HAIRS, 'hair');
+    box.querySelectorAll('[data-st]').forEach(b => { if (S.style === b.dataset.st) b.classList.add('on'); b.onclick = () => { S.style = b.dataset.st; save(); openShop(); }; });
+    return;
+  }
+  g.style.display = 'grid';
+  ITEMS.filter(it => it.cat === shopTab).forEach(it => {
+    const owned = has(it.id), equipped = it.cat !== 'mat' && S.equip[it.cat] === it.id;
+    const card = document.createElement('div'); card.className = 'card' + (equipped ? ' on' : '');
+    const cn = document.createElement('canvas'); card.appendChild(cn);
+    if (it.cat === 'mat') {
+      cn.width = 260; cn.height = 120; cn.className = 'tl'; const c = cn.getContext('2d');
+      if (it.tool) { c.translate(22, 62); c.scale(.7, .7); drawTool(c, it.tool, false); }
+      else { c.font = '64px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.emoji, 130, 62); }
+    } else { cn.width = 180; cn.height = 207; const o = {}; o[it.cat] = it.id; drawDoctor(cn.getContext('2d'), 180, 207, o); }
+    card.insertAdjacentHTML('beforeend', '<b>' + it.name + '</b><i>' + (it.desc || '') + '</i>');
+    const btn = document.createElement('button'); card.appendChild(btn);
+    if (it.cat === 'mat') { btn.textContent = owned ? 'Alındı ✓' : '🪙 ' + it.price; btn.disabled = owned || coins < it.price; }
+    else if (equipped) { btn.textContent = 'Giyili ✓'; btn.disabled = true; }
+    else if (owned) btn.textContent = 'Giy';
+    else { btn.textContent = '🪙 ' + it.price; btn.disabled = coins < it.price; }
+    btn.onclick = () => {
+      if (!owned) { if (coins < it.price) return; coins -= it.price; S.owned.push(it.id); happy(); }
+      if (it.cat !== 'mat') S.equip[it.cat] = it.id;
+      save(); openShop();
+    };
+    g.appendChild(card);
+  });
+}
+$('playBtn').onclick = () => { audio(); startGame(); };
+$('shopBtn').onclick = () => { audio(); openShop('coat'); };
+$('shopBack').onclick = showMenu;
+$('homeBtn').onclick = () => { $('ov').style.display = 'none'; showMenu(); };
+$('giftBtn').onclick = () => { audio(); claimGift(); };
+$('resetBtn').onclick = () => { if (confirm('Hasta sırası 1\'e dönsün? (Paran ve eşyaların kalır.)')) { level = 1; save(); showMenu(); } };
+
+// ---- Level building ----
+const BANDS = ['#e0476a', '#3b7dd8', '#4cc38a', '#f2b84b', '#9b6ad8', '#ff8fb8'];
+// Even, tightly packed teeth in a smooth arch (slightly bigger in the middle)
+function buildTeeth() {
+  teeth = [];
+  for (let r = 0; r < 2; r++) {
+    const up = r === 0, w = up ? 45 : 43;
+    for (let i = 0; i < 8; i++) {
+      const t = (i - 3.5) / 3.5, middle = i === 3 || i === 4, h = (up ? 74 : 66) + (middle ? 6 : 0) - Math.abs(t) * 6;
+      teeth.push({
+        x: 400 + (i - 3.5) * (w + 1), y: up ? 170 + t * t * 28 + h / 2 : 420 - t * t * 28 - h / 2,
+        w, h, up, rot: t * 0.07 * (up ? 1 : -1),
+        plaque: 0, cavity: 0, drill: 0, pop: 0, tartar: 0, bad: 0, pull: 0, brace: 0, band: '#3b7dd8', // brace: 0 none, 1 needs a bracket, 2 done; bad: 0 ok, 1 rotten, 2 empty socket, 3 implant
+        blobs: Array.from({ length: 6 }, () => [(Math.random() - .5) * w * .7, (Math.random() - .5) * h * .7, 5 + Math.random() * 6])
+      });
+    }
+  }
+}
+function newLevel() {
+  buildTeeth();
+  mood = 100; floaters = []; bubbles = []; sparks = [];
+  patient = makePatient(); fillBonus = 0;
+  const n = Math.min(14, 2 + level);
+  const idx = teeth.map((_, i) => i).sort(() => Math.random() - .5).slice(0, n);
+  idx.forEach((ti, k) => {
+    const t = teeth[ti];
+    let kind = Math.random();
+    if (level === 1) kind = k === 0 ? 0 : (k === 1 ? .5 : .5); // level 1: first plaque, rest cavities
+    if (level === 1 && k === 2) kind = 0;
+    if (level >= 3 && k === 1) t.bad = 1;                 // every patient from #3 has one rotten tooth
+    else if (level >= 2 && k === 0) t.tartar = 1;         // every patient from #2 has tartar
+    else if (level >= 3 && Math.random() < .15) t.bad = 1;
+    else if (level >= 2 && Math.random() < .25) t.tartar = 1;
+    else if (kind < .4) t.plaque = 1;
+    else if (kind < .75 || level < 3) t.cavity = 1;
+    else { t.cavity = 1; t.plaque = 1; }
+  });
+  if (level === 4 || (level > 4 && Math.random() < .6)) { // braces: every healthy tooth of one row needs a bracket
+    const row = Math.random() < .5;
+    teeth.filter(t => t.up === row && !t.plaque && !t.tartar && !t.cavity && !t.bad).forEach(t => { t.brace = 1; t.band = pick(BANDS); });
+  }
+  state = 'play';
+  $('lvl').textContent = level;
+  updateMood();
+  say(level === 4 ? 'Yeni: diş teli! Diş teli aletini seç, mavi çerçeveli dişlere dokun.' : level === 2 ? 'Yeni: diş taşı! 🔧 Kazıyıcıyı seç.' :
+      level === 3 ? 'Yeni: simsiyah diş! 🗜️ Pensle çek, sonra İmplant tak.' : 'Başlayalım! ' + HINTS[tool]);
+}
+
+// ---- UI helpers ----
+function say(s) { $('hint').textContent = s; }
+function updateMood() {
+  const m = Math.max(0, mood);
+  $('moodFill').style.width = m + '%';
+  $('moodFill').style.background = m > 60 ? '#4cc38a' : m > 30 ? '#f2b84b' : '#e0476a';
+  $('moodIco').textContent = m > 60 ? '😊' : m > 30 ? '😐' : '😣';
+  $('coins').textContent = coins;
+}
+function showOverlay(h, p, btn, fn) {
+  if (state === 'menu') return; // player went back to the main screen
+  $('ov').innerHTML = '<h2>' + h + '</h2><p>' + p + '</p><button id="obtn">' + btn + '</button>';
+  $('ov').style.display = 'flex';
+  $('obtn').onclick = () => { audio(); $('ov').style.display = 'none'; fn(); };
+}
+
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => {
+  tool = b.dataset.t;
+  document.querySelectorAll('.tool').forEach(x => x.classList.toggle('on', x === b));
+  say(HINTS[tool]);
+});
+
+// ---- Game logic ----
+function float(x, y, txt, col) { floaters.push({ x, y, txt, col, t: 0 }); }
+function hurt(amount, x, y, why) {
+  if (state !== 'play') return;
+  mood -= amount * (has('up_anestezi') ? .5 : 1); shake = .25; tearT = .6;
+  float(x, y - 30, why || 'Ay!', '#e0476a');
+  beep(150, .15, 'square', .06);
+  updateMood();
+  if (mood <= 0) lose();
+}
+function toothAt(x, y) {
+  for (const t of teeth) if (Math.abs(x - t.x) < t.w / 2 + 4 && Math.abs(y - t.y) < t.h / 2 + 4) return t;
+  return null;
+}
+function spark(x, y, col, n) {
+  for (let i = 0; i < n; i++) sparks.push({ x, y, vx: (Math.random() - .5) * 220, vy: -Math.random() * 180, t: 0, col });
+}
+function checkWin() {
+  if (state !== 'play') return;
+  if (teeth.every(t => t.plaque <= 0 && t.tartar <= 0 && t.brace !== 1 && (t.cavity === 0 || t.cavity === 3) && (t.bad === 0 || t.bad === 3))) {
+    state = 'won';
+    const stars = mood >= 70 ? 3 : mood >= 40 ? 2 : 1;
+    const gain = stars * 10 + level * 5 + fillBonus + (has('up_beyaz') ? 10 : 0) + (has('up_sans') && stars === 3 ? 15 : 0);
+    coins += gain; save();
+    const rankBefore = rankIndex(); track('patients'); if (stars === 3) track('perfect');
+    let rankMsg = '';
+    for (let i = rankBefore + 1; i <= rankIndex(); i++) { // new rank: coins and a gift item
+      const q = RANKS[i]; coins += q.coins || 0; if (q.item && !has(q.item)) S.owned.push(q.item);
+      rankMsg += '<br>🏅 Yeni rütbe: <b>' + q.name + '</b>! +' + (q.coins || 0) + ' 🪙' + (q.item ? ' ve hediye: ' + ITEMS.find(x => x.id === q.item).name : '');
+    }
+    save();
+    updateMood(); happy();
+    setTimeout(() => showOverlay('Tedavi bitti! ' + '⭐'.repeat(stars),
+      'Hasta çok mutlu!<br>+' + gain + ' 🪙 kazandın.' + rankMsg, 'Sıradaki hasta ➜', () => { level++; save(); newLevel(); }), 700);
+  }
+}
+function lose() {
+  state = 'lost';
+  setTimeout(() => showOverlay('Hasta kaçtı! 😭', 'Canı çok yandı. Alet seçerken dikkat et!', 'Tekrar dene', newLevel), 500);
+}
+
+// ---- Input ----
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  px = (e.clientX - r.left) * W / r.width; py = (e.clientY - r.top) * H / r.height;
+}
+let tipT = 0;
+function brushAt(t) {
+  if (t && t.tartar > 0 && t.plaque <= 0 && performance.now() - tipT > 2500) { tipT = performance.now(); say('Diş taşı sert! Fırça işe yaramaz, 🔧 kazıyıcı lazım.'); }
+  if (t && t.plaque > 0) {
+    t.plaque = Math.max(0, t.plaque - (has('up_firca') ? .1 : .05));
+    if (Math.random() < .5) bubbles.push({ x: px, y: py, r: 3 + Math.random() * 5, t: 0 });
+    if (t.plaque === 0) { t.pop = 1; track('plaque'); spark(t.x, t.y, '#ffffff', 10); beep(900, .1); say('Tertemiz! ✨'); checkWin(); }
+  }
+}
+cv.addEventListener('pointerdown', e => {
+  audio(); cv.setPointerCapture(e.pointerId); pos(e); down = true;
+  if (state !== 'play') return;
+  const t = toothAt(px, py);
+  if (tool === 'brush') brushAt(t);
+  else if (tool === 'fill') {
+    if (!t) return;
+    if (t.bad === 1) hurt(8, t.x, t.y, 'Bu diş çekilmeli!');
+    else if (t.bad === 3) hurt(6, t.x, t.y, 'İmplant bu!');
+    else if (t.bad === 0) {
+      if (t.cavity === 2) {
+        t.cavity = 3; t.pop = 1; spark(t.x, t.y, '#dfe8ef', 12);
+        if (has('up_altin')) { fillBonus += 3; float(t.x, t.y - 30, '+3 🪙', '#d9a400'); } beep(520, .12, 'triangle');
+        say('Dolgu tamam! 👍'); track('fills'); checkWin();
+      } else if (t.cavity === 1) hurt(12, t.x, t.y, 'Önce matkap!');
+      else if (t.cavity === 0) hurt(8, t.x, t.y, 'Bu diş sağlam!');
+    }
+  }
+  else if (tool === 'implant') {
+    if (!t) return;
+    if (t.bad === 2) {
+      t.bad = 3; t.pop = 1; spark(t.x, t.y, '#ffffff', 14);
+      if (has('up_implant')) { fillBonus += 8; float(t.x, t.y - 30, '+8 🪙', '#d9a400'); } beep(700, .12, 'triangle');
+      say('İmplant takıldı! 😁'); track('implants'); checkWin();
+    } else if (t.bad === 1) hurt(10, t.x, t.y, 'Önce çek!');
+    else if (t.bad === 0) hurt(10, t.x, t.y, 'Diş yerinde!');
+  }
+  else if (tool === 'braces') {
+    if (!t) return;
+    if (t.brace === 1) {
+      t.brace = 2; t.pop = 1; spark(t.x, t.y, '#b9d8ff', 10); beep(800, .08, 'square', .04);
+      if (has('up_elmas')) { fillBonus += 5; float(t.x, t.y - 30, '+5 🪙', '#3b9fe0'); }
+      say('Braket takıldı!'); track('braces'); checkWin();
+    } else if (t.brace === 0) hurt(6, t.x, t.y, 'Tel gerekmiyor!');
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const ox = px, oy = py; pos(e);
+  if (down && state === 'play' && tool === 'brush' && Math.hypot(px - ox, py - oy) > 2) brushAt(toothAt(px, py));
+});
+const up = e => { down = false; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { if (!down) { px = -99; py = -99; } });
+
+// ---- Update ----
+let lastHurt = 0;
+function update(dt) {
+  shake = Math.max(0, shake - dt); tearT = Math.max(0, tearT - dt);
+  teeth.forEach(t => t.pop = Math.max(0, t.pop - dt * 3));
+  floaters.forEach(f => { f.t += dt; f.y -= 40 * dt; }); floaters = floaters.filter(f => f.t < 1);
+  bubbles.forEach(b => { b.t += dt; b.y -= 20 * dt; }); bubbles = bubbles.filter(b => b.t < .8);
+  sparks.forEach(s => { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 400 * dt; }); sparks = sparks.filter(s => s.t < .7);
+  lastHurt -= dt;
+  if (state === 'play' && down && (tool === 'drill' || tool === 'scaler' || tool === 'forceps')) {
+    const t = toothAt(px, py);
+    drillSnd -= dt;
+    if (t && drillSnd <= 0) {
+      drillSnd = tool === 'drill' ? .07 : .12;
+      if (tool === 'drill') beep(80 + Math.random() * 25, .08, 'sawtooth', .05);
+      else if (tool === 'scaler') beep(1400 + Math.random() * 300, .03, 'square', .02);
+      else beep(200 + Math.random() * 30, .06, 'triangle', .05);
+    }
+    if (t) {
+      const blocked = t.plaque > 0 || t.tartar > 0;
+      let ok = false, msg = null, pain = 0;
+      if (tool === 'drill') {
+        if (t.bad === 0 && t.cavity === 1 && !blocked) {
+          ok = true; t.drill += dt / (has('up_matkap') ? .55 : .9); shake = Math.max(shake, .08);
+          if (Math.random() < .3) spark(t.x, t.y, '#b08a60', 1);
+          if (t.drill >= 1) { t.cavity = 2; t.pop = 1; say('Delik hazır! Şimdi dolgu seç ve deliğe dokun.'); beep(400, .1); }
+        } else if (blocked) { msg = 'Önce temizle!'; pain = 7; }
+        else if (t.bad === 1) { msg = 'Bu diş çekilmeli!'; pain = 8; }
+        else if (t.bad === 3) { msg = 'İmplanta dokunma!'; pain = 10; }
+        else if (t.bad === 0 && t.cavity === 0) { msg = 'Sağlam diş!'; pain = 12; }
+        else if (t.bad === 0 && t.cavity === 3) { msg = 'Dolguyu bozma!'; pain = 10; }
+        else if (t.bad === 0 && t.cavity === 2) { msg = 'Zaten açıldı!'; pain = 4; }
+      } else if (tool === 'scaler') {
+        if (t.bad === 0 && t.tartar > 0) {
+          ok = true; t.tartar -= dt / (has('up_kazi') ? .5 : 1.0); shake = Math.max(shake, .04);
+          if (Math.random() < .5) spark(t.x, t.y, '#a89878', 1);
+          if (t.tartar <= 0) { t.tartar = 0; t.pop = 1; track('scaled'); spark(t.x, t.y, '#ffffff', 8); beep(900, .1); say('Diş taşı gitti! ✨'); checkWin(); }
+        } else if (t.bad === 0) { msg = 'Dişi çizme!'; pain = 6; }
+        else if (t.bad === 3) { msg = 'İmplanta dokunma!'; pain = 8; }
+      } else { // forceps
+        if (t.bad === 1) {
+          ok = true; t.pull += dt / (has('up_pens') ? .6 : 1.1); shake = Math.max(shake, .06);
+          if (t.pull >= 1) { t.bad = 2; t.pop = 1; spark(t.x, t.y, '#8a2a3a', 14); track('pulled'); beep(250, .15, 'sine', .1); say('Diş çıktı! Şimdi İmplant tak.'); }
+        } else if (t.bad === 0) { msg = 'Sağlam diş çekilmez!'; pain = 15; }
+        else if (t.bad === 3) { msg = 'İmplantı çekme!'; pain = 10; }
+      }
+      if (!ok && msg && lastHurt <= 0) { lastHurt = .5; hurt(pain, t.x, t.y, msg); }
+    }
+  }
+  if (!down || !(tool === 'forceps')) teeth.forEach(t => { if (t.bad === 1 && t.pull > 0) t.pull = Math.max(0, t.pull - dt * .8); });
+}
+
+// ---- Drawing ----
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function ell(x, y, rx, ry, fill, stroke, lw) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+}
+function shade(c, k) { // darken a #rrggbb colour by factor k
+  const n = parseInt(c.slice(1), 16);
+  const f = v => Math.max(0, Math.min(255, Math.round(v * k)));
+  return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
+}
+function headPath() {
+  ctx.beginPath(); ctx.moveTo(400, 14);
+  ctx.bezierCurveTo(600, 14, 742, 110, 742, 260);
+  ctx.bezierCurveTo(742, 410, 590, 508, 400, 508);
+  ctx.bezierCurveTo(210, 508, 58, 410, 58, 260);
+  ctx.bezierCurveTo(58, 110, 200, 14, 400, 14);
+  ctx.closePath();
+}
+function drawFace(p) {
+  const dark = shade(p.skin, .85), darker = shade(p.skin, .7);
+  // hair behind the head
+  if (p.style === 'long') { rr(20, 40, 760, 500, 170); ctx.fillStyle = p.hair; ctx.fill(); }
+  if (p.style === 'bun') ell(400, 10, 70, 46, p.hair);
+  // neck and shirt
+  ctx.fillStyle = darker; ctx.fillRect(310, 480, 180, 60);
+  ctx.fillStyle = p.shirt; ctx.beginPath(); ctx.ellipse(400, 575, 430, 70, 0, Math.PI, 0); ctx.fill();
+  // ears
+  [66, 734].forEach(ex => { ell(ex, 245, 28, 48, p.skin, dark, 3); ell(ex, 245, 13, 28, dark); });
+  // head, chin shade and cheeks
+  headPath(); ctx.fillStyle = p.skin; ctx.fill();
+  ell(400, 492, 90, 14, 'rgba(0,0,0,.08)');
+  ell(165, 250, 48, 30, 'rgba(255,110,130,.28)'); ell(635, 250, 48, 30, 'rgba(255,110,130,.28)');
+  // hair on top of the head
+  ctx.fillStyle = p.hair; ctx.beginPath(); ctx.moveTo(70, 200);
+  ctx.bezierCurveTo(50, 60, 220, 0, 400, 0); ctx.bezierCurveTo(580, 0, 750, 60, 730, 200);
+  ctx.bezierCurveTo(700, 120, 620, 42, 520, 42); ctx.quadraticCurveTo(400, 56, 280, 42);
+  ctx.bezierCurveTo(180, 42, 100, 120, 70, 200); ctx.fill();
+  const m = Math.max(0, mood), ouch = m < 35 || tearT > 0, worry = m < 60;
+  ctx.lineCap = 'round';
+  [297, 503].forEach((ex, i) => {
+    const s = i ? -1 : 1; // s=1 for the left eye (its outer side is -x)
+    // eyebrow: inner end goes up when worried
+    const inUp = (worry ? 12 : 0) + (ouch ? 6 : 0);
+    ctx.strokeStyle = shade(p.hair, .9); ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(ex - 36 * s, 70); ctx.quadraticCurveTo(ex, 56, ex + 36 * s, 66 - inUp); ctx.stroke();
+    if (ouch) { // eyes squeezed shut
+      ctx.strokeStyle = '#2a1d17'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(ex - 28, 94); ctx.quadraticCurveTo(ex, 110, ex + 28, 94); ctx.stroke();
+    } else {
+      ctx.save(); ctx.beginPath(); ctx.ellipse(ex, 94, 30, 17, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = '#fff'; ctx.fillRect(ex - 34, 70, 68, 50);
+      const ix = ex + (px > 0 ? Math.max(-10, Math.min(10, (px - ex) / 40)) : 0), iy = 95 + (py > 0 ? Math.max(-3, Math.min(3, (py - 95) / 120)) : 0);
+      ell(ix, iy, 13, 13, p.eye); ell(ix, iy, 6.5, 6.5, '#1a1210'); ell(ix - 4, iy - 5, 3.5, 3.5, '#fff');
+      ctx.restore();
+      ctx.strokeStyle = '#2a1d17'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(ex, 94, 30, 17, 0, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
+      if (p.lash) { // girls: thick lid line, a flick at the outer corner and 4 parallel curled lashes
+        ctx.strokeStyle = '#2a1d17'; ctx.lineCap = 'round';
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ex, 94, 30, 17, 0, Math.PI * 1.04, Math.PI * 1.96); ctx.stroke();
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ex - 29 * s, 92); ctx.quadraticCurveTo(ex - 36 * s, 90, ex - 41 * s, 82); ctx.stroke();
+        const ths = s === 1 ? [1.08, 1.19, 1.30, 1.41] : [1.92, 1.81, 1.70, 1.59], lens = [21, 20, 17, 14];
+        ths.forEach((t, k) => {
+          const th = Math.PI * t, bx = ex + 30 * Math.cos(th), by = 94 + 17 * Math.sin(th);
+          const dx = -s * .75, dy = -.66, len = lens[k];
+          ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(bx, by);
+          ctx.quadraticCurveTo(bx + dx * len * .35, by + dy * len * .95, bx + dx * len, by + dy * len * .85); ctx.stroke();
+        });
+      }
+    }
+    if (p.glasses) { ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(200,230,255,.18)'; ctx.beginPath(); ctx.ellipse(ex, 94, 46, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    if (tearT > 0) ell(ex + 22 * s, 116 + (0.6 - tearT) * 40, 5, 8, '#6cc7ff');
+  });
+  if (p.glasses) { ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(343, 90); ctx.quadraticCurveTo(400, 78, 457, 90); ctx.stroke(); }
+  // nose
+  // small friendly nose: soft round tip, shine, a curve underneath and two little nostrils
+  ell(400, 122, 20, 14, shade(p.skin, .95));
+  ell(400, 120, 18, 12, shade(p.skin, 1.05));
+  ell(395, 115, 7, 4, 'rgba(255,255,255,.5)');
+  ctx.strokeStyle = shade(p.skin, .62); ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(382, 129); ctx.quadraticCurveTo(400, 142, 418, 129); ctx.stroke();
+  ell(391, 132, 3.2, 2.4, '#6a3a30'); ell(409, 132, 3.2, 2.4, '#6a3a30');
+  if (p.stache) { // moustache
+    ctx.fillStyle = p.hair;
+    [1, -1].forEach(d => { ctx.beginPath(); ctx.moveTo(400, 146); ctx.bezierCurveTo(400 - 40 * d, 134, 400 - 95 * d, 142, 400 - 108 * d, 162);
+      ctx.bezierCurveTo(400 - 70 * d, 154, 400 - 35 * d, 160, 400, 158); ctx.fill(); });
+  }
+}
+// Mouth opening: pointed corners, a dip in the upper lip (cupid's bow), deeper lower lip
+function mouthPath() {
+  ctx.beginPath(); ctx.moveTo(155, 298);
+  ctx.bezierCurveTo(165, 215, 300, 150, 400, 172);
+  ctx.bezierCurveTo(500, 150, 635, 215, 645, 298);
+  ctx.bezierCurveTo(635, 400, 520, 452, 400, 452);
+  ctx.bezierCurveTo(280, 452, 165, 400, 155, 298);
+  ctx.closePath();
+}
+function drawMouth(p) {
+  mouthPath(); ctx.fillStyle = '#5e1624'; ctx.fill();
+  ctx.save(); mouthPath(); ctx.clip();
+  ell(400, 400, 135, 62, '#e8708a'); // tongue
+  ctx.strokeStyle = 'rgba(0,0,0,.13)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(400, 365); ctx.lineTo(400, 410); ctx.stroke();
+  ctx.restore();
+}
+// Gums: pink tissue covering the roots of the teeth, with a soft scalloped edge between teeth
+function drawGums() {
+  [true, false].forEach(up => {
+    const row = teeth.filter(t => t.up === up).sort((a, b) => a.x - b.x), cover = 14;
+    const gy = t => up ? t.y - t.h / 2 + cover : t.y + t.h / 2 - cover;
+    const g = up ? ctx.createLinearGradient(0, 120, 0, 290) : ctx.createLinearGradient(0, 480, 0, 330);
+    g.addColorStop(0, '#e0687f'); g.addColorStop(1, '#f5a3b3');
+    ctx.beginPath(); ctx.moveTo(60, up ? 60 : 520); ctx.lineTo(740, up ? 60 : 520); ctx.lineTo(740, gy(row[7])); ctx.lineTo(row[7].x + 24, gy(row[7]));
+    for (let i = 7; i > 0; i--) {
+      const a = row[i], b = row[i - 1], dip = up ? 18 : -18;
+      ctx.quadraticCurveTo((a.x + b.x) / 2, (gy(a) + gy(b)) / 2 + dip, b.x, gy(b));
+    }
+    ctx.lineTo(60, gy(row[0])); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.stroke();
+  });
+}
+function drawLips(p) {
+  ctx.lineJoin = 'round';
+  // smile creases next to the corners
+  ctx.strokeStyle = shade(p.skin, .8); ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(138, 300, 26, -1.1, 1.1); ctx.stroke();
+  ctx.beginPath(); ctx.arc(662, 300, 26, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke();
+  mouthPath(); ctx.strokeStyle = shade(p.lip, .75); ctx.lineWidth = 30; ctx.stroke();
+  mouthPath(); ctx.strokeStyle = p.lip; ctx.lineWidth = 24; ctx.stroke();
+  // shine on the lips
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(270, 170); ctx.quadraticCurveTo(330, 150, 375, 158); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(320, 462); ctx.quadraticCurveTo(400, 475, 480, 462); ctx.stroke();
+}
+function drawTooth(t, now) {
+  ctx.save();
+  let sx = 0, sy = 0;
+  const working = state === 'play' && down && toothAt(px, py) === t && t.plaque <= 0 &&
+    ((tool === 'drill' && t.cavity === 1 && t.tartar <= 0 && t.bad === 0) || (tool === 'forceps' && t.bad === 1) || (tool === 'scaler' && t.tartar > 0));
+  if (working) { const a = tool === 'drill' ? 4 : 3; sx = (Math.random() - .5) * a; sy = (Math.random() - .5) * a; }
+  ctx.translate(t.x + sx, t.y + sy); ctx.rotate(t.rot);
+  const s = 1 + t.pop * .15; ctx.scale(s, s);
+  if (t.bad === 2) { // empty socket after the tooth was pulled
+    rr(-t.w / 2 + 4, -t.h / 2 + 10, t.w - 8, t.h - 20, 14); ctx.fillStyle = '#7a1f31'; ctx.fill();
+    ell(0, t.up ? -t.h / 2 + 14 : t.h / 2 - 14, t.w / 2 - 6, 8, '#d9687e'); // gum edge
+    ell(0, 0, 8, 12, '#3d0c18');
+    ctx.restore(); return;
+  }
+  const g = ctx.createLinearGradient(0, -t.h / 2, 0, t.h / 2);
+  if (t.bad === 1) { g.addColorStop(0, '#9a8a58'); g.addColorStop(.5, '#5c4a30'); g.addColorStop(1, '#2b2118'); }
+  else if (t.bad === 3) { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d5e6f5'); }
+  else { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e8eef3'); }
+  rr(-t.w / 2, -t.h / 2, t.w, t.h, 16); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = t.bad === 1 ? '#3a2e20' : '#c3cfd9'; ctx.lineWidth = 2; ctx.stroke();
+  if (t.bad === 1) { // rotten: cracks and black holes
+    ctx.strokeStyle = '#150f0a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-8, -t.h / 2 + 6); ctx.lineTo(0, -6); ctx.lineTo(-6, 10); ctx.lineTo(4, t.h / 2 - 8); ctx.stroke();
+    ell(-6, -14, 8, 10, '#120c08'); ell(8, 14, 9, 8, '#120c08'); ell(6, -4, 4, 5, '#120c08');
+  }
+  if (t.bad === 3) { // implant: shiny porcelain crown with a metal collar
+    ctx.fillStyle = '#9aa7b3'; ctx.fillRect(-t.w / 2 + 2, t.up ? -t.h / 2 + 12 : t.h / 2 - 20, t.w - 4, 8);
+    ell(-8, -8, 4, 10, 'rgba(255,255,255,.8)');
+  }
+  const cy = t.up ? 10 : -10;
+  if (t.tartar > 0) { // hard grey-brown crust near the gum
+    ctx.globalAlpha = .35 + .65 * Math.min(1, t.tartar); ctx.fillStyle = '#a89878';
+    const gy = t.up ? -t.h / 2 + 12 : t.h / 2 - 36; rr(-t.w / 2 + 1, gy, t.w - 2, 24, 7); ctx.fill();
+    ctx.fillStyle = '#7d6e52'; t.blobs.forEach((b, i) => { ctx.beginPath(); ctx.arc(b[0] * .8, gy + 5 + (i % 3) * 7, 2.5 + (i % 2) * 2, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  if (t.cavity === 1) { // cavity: dark spot grows while drilled
+    ell(0, cy, 11, 11, '#3b2a1a', '#6b4a2a', 3);
+    if (t.drill > 0) ell(0, cy, 11 * t.drill, 11 * t.drill, '#8a4b3a');
+  } else if (t.cavity === 2) { ell(0, cy, 12, 12, '#5a2a22', '#e8a090', 3); }
+  else if (t.cavity === 3) { ell(0, cy, 12, 12, has('up_altin') ? '#f0c040' : '#c4cfd9', has('up_altin') ? '#b8860b' : '#8fa0ae', 2); ell(-3, cy - 3, 4, 3, '#fff'); }
+  if (t.plaque > 0) {
+    ctx.globalAlpha = .3 + .7 * t.plaque; ctx.fillStyle = '#c9b33a';
+    t.blobs.forEach(b => { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  if (t.brace === 1) { // blue dashed slot: the bracket goes here
+    ctx.strokeStyle = 'rgba(40,140,230,.95)'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]); rr(-10, -10, 20, 20, 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(40,140,230,.14)'; ctx.fill();
+  } else if (t.brace === 2) { // bracket with a coloured rubber band
+    const dia = has('up_elmas');
+    ctx.fillStyle = t.band; rr(-12, -12, 24, 24, 7); ctx.fill();
+    ctx.save(); if (dia) ctx.rotate(Math.PI / 4);
+    const bg = ctx.createLinearGradient(-8, -8, 8, 8); bg.addColorStop(0, dia ? '#e8fbff' : '#f4f7fa'); bg.addColorStop(1, dia ? '#7fd0ee' : '#8a96a2');
+    rr(-8, -8, 16, 16, dia ? 2 : 4); ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = '#59636d'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#59636d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke(); // wire slot
+    ell(-3, -4, 2.5, 1.8, 'rgba(255,255,255,.9)');
+  }
+  ctx.restore();
+}
+function drawWires() { // the arch wire joins neighbouring brackets
+  [true, false].forEach(up => {
+    const row = teeth.filter(t => t.up === up).sort((a, b) => a.x - b.x);
+    for (let i = 0; i < 7; i++) {
+      const a = row[i], b = row[i + 1];
+      if (a.brace === 2 && b.brace === 2) {
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#98a4af'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+  });
+}
+function drawFx() {
+  bubbles.forEach(b => { ctx.globalAlpha = 1 - b.t / .8; ell(b.x, b.y, b.r, b.r, '#fff', '#8fd3e6', 1.5); }); ctx.globalAlpha = 1;
+  sparks.forEach(s => { ctx.globalAlpha = 1 - s.t / .7; ctx.fillStyle = s.col; ctx.fillRect(s.x, s.y, 5, 5); }); ctx.globalAlpha = 1;
+  ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center';
+  floaters.forEach(f => { ctx.globalAlpha = 1 - f.t; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(f.txt, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y); });
+  ctx.globalAlpha = 1;
+  if (px > 0 && state === 'play') { // tool cursor: tip of the tool is at the pointer
+    ctx.save(); ctx.translate(px, py);
+    if (down && tool === 'drill') ctx.translate((Math.random() - .5) * 2, (Math.random() - .5) * 2);
+    ctx.rotate(.62); ctx.scale(.8, .8);
+    drawTool(ctx, tool, down);
+    ctx.restore();
+  }
+}
+// ---- Realistic tools, drawn with code. The working tip is at (0,0); the handle goes toward +x. ----
+function drawTool(c, name, active) {
+  const metal = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#f6f8fa'); g.addColorStop(.45, '#b6c0c9'); g.addColorStop(1, '#7a8590'); return g; };
+  const tint = (y0, y1, a, b, d) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(.5, b); g.addColorStop(1, d); return g; };
+  const bar = (x0, x1, hw, fill, r) => { c.beginPath(); c.roundRect(x0, -hw, x1 - x0, hw * 2, r === undefined ? hw : r); c.fillStyle = fill; c.fill(); };
+  const ridges = (x0, x1, hw, step) => { c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1.5; c.beginPath(); for (let x = x0; x <= x1; x += step) { c.moveTo(x, -hw + 1); c.lineTo(x, hw - 1); } c.stroke(); };
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 6; c.shadowOffsetY = 3;
+  if (name === 'brush') { // toothbrush
+    c.translate(-14, 0);
+    bar(40, 178, 8, tint(-8, 8, '#8fe3f2', '#1aa3c4', '#0d7690'));
+    ridges(120, 168, 8, 9);
+    c.beginPath(); c.moveTo(26, -4); c.lineTo(44, -8); c.lineTo(44, 8); c.lineTo(26, 4); c.closePath(); c.fillStyle = tint(-8, 8, '#8fe3f2', '#1aa3c4', '#0d7690'); c.fill();
+    c.beginPath(); c.roundRect(-4, -8, 36, 16, 6); c.fillStyle = '#f4f7f9'; c.fill(); c.strokeStyle = '#c5d0d8'; c.lineWidth = 1.5; c.stroke();
+    c.shadowColor = 'transparent';
+    for (let i = 0; i < 9; i++) { c.strokeStyle = i % 3 === 1 ? '#ffffff' : '#2a8fe0'; c.lineWidth = 3; c.beginPath(); c.moveTo(-1 + i * 4, -8); c.lineTo(-1 + i * 4, -20); c.stroke(); }
+  } else if (name === 'scaler') { // dental scaler: hooked steel tip + hex handle
+    bar(88, 180, 7, tint(-7, 7, '#7b8590', '#454e57', '#232930'), 5);
+    ridges(100, 176, 7, 6);
+    c.beginPath(); c.moveTo(78, -3); c.lineTo(92, -7); c.lineTo(92, 7); c.lineTo(78, 3); c.closePath(); c.fillStyle = metal(-7, 7); c.fill();
+    c.strokeStyle = metal(-3, 3); c.lineWidth = 4.5; c.beginPath(); c.moveTo(82, 0); c.lineTo(14, 0); c.quadraticCurveTo(0, 0, -1, -12); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(80, -1); c.lineTo(16, -1); c.stroke();
+  } else if (name === 'drill') { // dental handpiece with a burr
+    c.shadowColor = 'transparent';
+    c.strokeStyle = '#3a4048'; c.lineWidth = 9; c.beginPath(); c.moveTo(170, 0); c.bezierCurveTo(200, 0, 205, 30, 235, 34); c.stroke(); // air/water hose
+    c.shadowColor = 'rgba(0,0,0,.25)';
+    bar(70, 172, 10, tint(-10, 10, '#fafbfc', '#c3ccd4', '#8a95a0'), 7);
+    [[100, '#d9b24c'], [150, '#d9b24c']].forEach(([x, col]) => { c.fillStyle = col; c.fillRect(x, -10, 5, 20); });
+    c.beginPath(); c.moveTo(34, -6); c.lineTo(72, -10); c.lineTo(72, 10); c.lineTo(34, 6); c.closePath(); c.fillStyle = metal(-10, 10); c.fill();
+    c.beginPath(); c.roundRect(10, -11, 28, 20, 7); c.fillStyle = metal(-11, 9); c.fill();
+    c.shadowColor = 'transparent';
+    c.fillStyle = '#7f8993'; c.fillRect(-1, -2.5, 13, 5); // burr shaft
+    c.fillStyle = '#d8dde2'; c.beginPath(); c.moveTo(-4, 0); c.lineTo(2, -4); c.lineTo(8, -3); c.lineTo(8, 3); c.lineTo(2, 4); c.closePath(); c.fill();
+    if (active) { c.strokeStyle = 'rgba(120,130,140,.6)'; c.lineWidth = 1.5; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(2, 0, 8 + i * 3, -1, 1); c.stroke(); } }
+  } else if (name === 'fill') { // composite syringe
+    c.strokeStyle = metal(-2, 2); c.lineWidth = 3.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(40, 0); c.stroke();
+    c.fillStyle = '#f2e9d0'; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill(); // blob of composite
+    bar(38, 52, 6, '#4b8be0', 3);
+    c.beginPath(); c.roundRect(50, -9, 78, 18, 5); c.fillStyle = 'rgba(235,245,250,.9)'; c.fill(); c.strokeStyle = '#9fb3c1'; c.lineWidth = 1.5; c.stroke();
+    c.shadowColor = 'transparent';
+    c.fillStyle = '#f4ecd6'; c.fillRect(53, -6, 52, 12); // composite inside the barrel
+    c.fillStyle = '#9fb3c1'; for (let x = 60; x < 125; x += 12) c.fillRect(x, 6, 1.5, 3);
+    c.fillStyle = metal(-3, 3); c.fillRect(128, -2.5, 38, 5);
+    c.beginPath(); c.ellipse(168, 0, 5, 14, 0, 0, 7); c.fillStyle = tint(-14, 14, '#7fb0f0', '#4b8be0', '#2a5ea8'); c.fill();
+    c.beginPath(); c.ellipse(120, 0, 3, 12, 0, 0, 7); c.fillStyle = '#c9d6e0'; c.fill(); // barrel flange
+  } else if (name === 'forceps') { // extraction forceps
+    const gap = active ? .6 : 3.4;
+    [-1, 1].forEach(d => {
+      const pts = [[0, d * gap], [38, d * (gap + .4)], [64, 0], [120, d * 10], [182, d * 24]];
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => c.lineTo(p[0], p[1]));
+      c.strokeStyle = '#6f7a85'; c.lineWidth = 8; c.stroke();
+      c.strokeStyle = '#c9d2da'; c.lineWidth = 5; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.4; c.stroke();
+      c.beginPath(); c.moveTo(120, d * 10); c.lineTo(182, d * 24); c.strokeStyle = '#d1495b'; c.lineWidth = 9; c.globalAlpha = .9; c.stroke(); c.globalAlpha = 1; // rubber grips
+    });
+    c.fillStyle = '#5c6670'; c.beginPath(); c.arc(64, 0, 5, 0, 7); c.fill(); c.fillStyle = '#d2dae1'; c.beginPath(); c.arc(63, -1, 2, 0, 7); c.fill();
+  } else if (name === 'implant') { // implant driver: titanium screw + porcelain crown
+    c.shadowColor = 'transparent';
+    bar(70, 182, 9, tint(-9, 9, '#8fb4f4', '#3d6fd8', '#1f3f94'), 7);
+    ridges(120, 176, 9, 7);
+    c.fillStyle = metal(-3, 3); c.fillRect(46, -2.5, 28, 5);
+    c.shadowColor = 'rgba(0,0,0,.25)';
+    c.beginPath(); c.roundRect(24, -13, 26, 26, 8); c.fillStyle = tint(-13, 13, '#ffffff', '#f0f4f7', '#cfdbe6'); c.fill(); c.strokeStyle = '#b6c3ce'; c.lineWidth = 1.5; c.stroke();
+    c.shadowColor = 'transparent';
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(25, -9); c.lineTo(25, 9); c.closePath(); c.fillStyle = metal(-9, 9); c.fill();
+    c.strokeStyle = '#59636d'; c.lineWidth = 1.4; c.beginPath(); for (let x = 5; x < 24; x += 5) { c.moveTo(x, -x * .36); c.lineTo(x + 2, x * .36); } c.stroke();
+  } else if (name === 'braces') { // orthodontic pliers holding a bracket
+    c.shadowColor = 'transparent';
+    [-1, 1].forEach(d => {
+      const pts = [[8, d * 2.4], [64, d * 2.6], [86, 0], [132, d * 10], [186, d * 24]];
+      c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => c.lineTo(p[0], p[1]));
+      c.strokeStyle = '#6f7a85'; c.lineWidth = 6.5; c.stroke(); c.strokeStyle = '#d3dbe2'; c.lineWidth = 3.8; c.stroke();
+      c.beginPath(); c.moveTo(132, d * 10); c.lineTo(186, d * 24); c.strokeStyle = '#2fb5a8'; c.lineWidth = 9; c.stroke();
+    });
+    c.fillStyle = '#5c6670'; c.beginPath(); c.arc(86, 0, 4.5, 0, 7); c.fill();
+    c.beginPath(); c.roundRect(-9, -8, 17, 16, 3); c.fillStyle = metal(-8, 8); c.fill(); c.strokeStyle = '#59636d'; c.lineWidth = 1.5; c.stroke();
+    c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.stroke();
+  }
+  c.restore();
+}
+// Draw each tool as a small icon on its button
+function drawIcons() {
+  document.querySelectorAll('.tool').forEach(b => {
+    const c = b.querySelector('canvas').getContext('2d');
+    c.clearRect(0, 0, 100, 46); c.save(); c.translate(7, 24); c.scale(.4, .4); drawTool(c, b.dataset.t, false); c.restore();
+  });
+}
+function draw(now) {
+  const p = patient;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - .5) * 8 * (shake / .25 > 1 ? 1 : shake / .25), (Math.random() - .5) * 6);
+  drawFace(p); drawMouth(p);
+  ctx.save(); mouthPath(); ctx.clip(); teeth.forEach(t => drawTooth(t, now)); drawGums(); drawWires(); ctx.restore();
+  drawLips(p); drawFx();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(35,64,74,.7)'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('Hasta: ' + p.name, 14, 26);
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - (t0 || now)) / 1000); t0 = now;
+  update(dt); draw(now); requestAnimationFrame(frame);
+}
+buildTeeth(); updateMood(); drawIcons(); requestAnimationFrame(frame);
+if (location.hash === '#demo') startGame(); else if (location.hash === '#shop') openShop('coat'); else showMenu();
+</script>
+</body>
+</html>
