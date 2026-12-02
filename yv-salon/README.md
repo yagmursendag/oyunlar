@@ -164,3 +164,4 @@ Eski sÃ¼rÃ¼mler `versions/` klasÃ¶rÃ¼nde durur; hiÃ§biri silinmez. Her
 | v155 | versions/v155-kadin-beden.html | 👗 Elbise ve uzun elbiseler (denizkızı, balo, peri, gökkuşağı dahil) kadın bedeni şeklini aldı: bel belli, kalça yuvarlak, etek kalçadan sonra açılıyor (2 boyutlu ve 3 boyutlu) |
 | v156 | versions/v156-eski-gorunum.html | ↩️ Elbiselerdeki bel şekli beğenilmediği için geri alındı, kıyafetler v154 görünümüne döndü |
 | v157 | versions/v157-hafif-bel.html | 👗 Elbiselerde çok hafif bir bel şekli: bel biraz daha ince, kalça düz, etek yumuşakça açılıyor (2 boyutlu ve 3 boyutlu) |
+| v158 | versions/v158-eski-gorunum-2.html | ↩️ Bel şekli denemesi beğenilmedi, elbiseler yine v154 görünümünde |
