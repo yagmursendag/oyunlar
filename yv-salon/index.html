@@ -3586,7 +3586,7 @@ function drawEventBanner() {
   if (bd >= -3) msgs.push({ c0: '#5ac8ff', c1: '#ffb347', txt: bd === 0 ? '🎉 Bugün Bluey çizgi filmi etkinliği günü! 🎉' : bd < 0 ? '🐶 Bluey etkinliği devam ediyor! 🐶' : `🐶 Bluey çizgi filmi etkinliği 7 Aralık 2026'da! ⏳ ${bd} gün kaldı` });
   if (sd >= -3) msgs.push({ c0: '#3b82f6', c1: '#c084fc', txt: sd === 0 ? '🎉 Bugün Stitch etkinliği günü! 🎉' : sd < 0 ? '💙 Stitch etkinliği devam ediyor! 💙' : `💙 Bluey etkinliğinden 8 gün sonra Stitch etkinliği geliyor! 15 Aralık 2026 ⏳ ${sd} gün kaldı` });
   if (!msgs.length) return;
-  const m = msgs[Math.floor(T / 4) % msgs.length], pulse = 0.5 + 0.5 * Math.sin(T * 3);
+  const m = msgs[(((Math.floor(T / 4) || 0) % msgs.length) + msgs.length) % msgs.length], pulse = 0.5 + 0.5 * Math.sin(T * 3);
   const g = ctx.createLinearGradient(240, 0, 1040, 0); g.addColorStop(0, m.c0); g.addColorStop(1, m.c1);
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 14; ctx.fillStyle = g; rr(240, 600, 800, 60, 30); ctx.fill(); ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,' + (0.6 + 0.4 * pulse).toFixed(2) + ')'; ctx.lineWidth = 4; rr(240, 600, 800, 60, 30); ctx.stroke();
