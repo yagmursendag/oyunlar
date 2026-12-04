@@ -165,3 +165,4 @@ Eski sÃ¼rÃ¼mler `versions/` klasÃ¶rÃ¼nde durur; hiÃ§biri silinmez. Her
 | v156 | versions/v156-eski-gorunum.html | ↩️ Elbiselerdeki bel şekli beğenilmediği için geri alındı, kıyafetler v154 görünümüne döndü |
 | v157 | versions/v157-hafif-bel.html | 👗 Elbiselerde çok hafif bir bel şekli: bel biraz daha ince, kalça düz, etek yumuşakça açılıyor (2 boyutlu ve 3 boyutlu) |
 | v158 | versions/v158-eski-gorunum-2.html | ↩️ Bel şekli denemesi beğenilmedi, elbiseler yine v154 görünümünde |
+| v159 | versions/v159-bluey-harita.html | 🐶 Bluey etkinliği haritası: 7 Aralık'tan Stitch etkinliğine kadar (15 Aralık) kasaba Bluey renklerinde: plazada pati izleri, "BLUEY Etkinliği Başladı!" tabelası, mavi-turuncu bayraklar, Bluey/Bingo/Bandit köpek başlı balonlar, mavi-turuncu kelebekler, mavi harita çerçevesi. Önizleme için adrese ?bluey=1 eklenir |

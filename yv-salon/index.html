@@ -5271,7 +5271,7 @@ function lbInit() {
   }
   LB.tapMark = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 24), new THREE.MeshBasicMaterial({ color: '#ff5fa2', transparent: true, opacity: 0 })); LB.tapMark.rotation.x = -Math.PI / 2; LB.tapMark.position.y = 0.05; sc.add(LB.tapMark);
   lbBuildInteriors();
-  lbBuildBeach(); lbBuildSky(); lbBuildVolley(); lbBuildFootball(); lbBuildOuter(); lbBuildPark(); lbBuildLuna(); lbBuildLuna2(); lbBuildFair(); lbBuildParkour(); lbBuildPkObs(); lbBuildPark2(); lbBuildScenery(); lbBuildFx(); lbBuildGlints();
+  lbBuildBeach(); lbBuildSky(); lbBuildVolley(); lbBuildFootball(); lbBuildOuter(); lbBuildPark(); lbBuildLuna(); lbBuildLuna2(); lbBuildFair(); lbBuildParkour(); lbBuildPkObs(); lbBuildPark2(); lbBuildScenery(); lbBlueyTheme(); lbBuildFx(); lbBuildGlints();
   LB.ok = true;
   return true;
 }
@@ -5302,7 +5302,7 @@ function enterLobby() {
   if (LB.popKey !== key) { lbPopulate(); LB.popKey = key; }
   // put the camera straight behind me (no swoop in from the middle of the square)
   LB.cam.position.set(LB.me.position.x + Math.sin(LB.yaw) * 10, 6.2, LB.me.position.z + Math.cos(LB.yaw) * 10); LB.cam.lookAt(LB.me.position.x, 1.6, LB.me.position.z);
-  LB.prof = null; LB.fly = false; LB.acts = false; needs(); LB.tipT = 9; go('lobby'); sfx('done');
+  LB.prof = null; LB.fly = false; LB.acts = false; needs(); LB.tipT = 9; go('lobby'); sfx('done'); if (blueyMapOn() && !LB.blueyHi) { LB.blueyHi = 1; setTimeout(() => say('🐶 Bluey etkinliği! Her yer Bluey renginde 💙🧡'), 900); }
 }
 function lbPlaceById(id) { return LB.places.find(p => p.id === id); }
 function lbEnter(p) {
@@ -7833,6 +7833,46 @@ function lbBuildScenery() {
     sc.add(g); return g;
   });
 }
+// ---------- 🐶 Bluey event theme for the town (from the event day until the Stitch event; add ?bluey=1 to the address to preview it) ----------
+function blueyMapOn() {
+  try { if (/[?&]bluey/.test(location.search)) return true; } catch (e) { }
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); return t0 >= EVENT_DAY && t0 < STITCH_DAY;
+}
+function lbBlueyTheme() {
+  if (!blueyMapOn()) return;
+  const sc = LB.scene, BL = ['#5aa9e0', '#ee8f4e', '#f2d9a8', '#3f6fa8', '#d9a05a'];
+  // bunting flags in the Bluey family colours
+  const fg = sc.children.find(o => o.isInstancedMesh && o.count === 54 && o.geometry.type === 'ConeGeometry');
+  if (fg) { const c = new THREE.Color(); for (let i = 0; i < fg.count; i++) fg.setColorAt(i, c.set(BL[i % BL.length])); fg.instanceColor.needsUpdate = true; }
+  // hot-air balloons become Bluey, Bingo and Bandit heads
+  (LB.balloons || []).forEach((g, i) => {
+    const c1 = [BL[0], BL[1], BL[3]][i], c2 = ['#f2d9a8', '#f7dfb0', '#d9c9a0'][i];
+    g.children[0].material = toon(c1); g.children[1].material = toon(c2);
+    for (const sd of [-1, 1]) { const ear = lbM(new THREE.ConeGeometry(0.95, 1.9, 4), toon(mix(c1, '#000000', 0.18)), sd * 1.75, 3.0, 0); ear.rotation.z = -sd * 0.55; g.add(ear); }
+    const mz = lbM(new THREE.SphereGeometry(1.15, 14, 10), toon(c2), 0, -0.7, 2.0); mz.scale.set(1.15, 0.8, 0.9); g.add(mz);
+    g.add(lbM(new THREE.SphereGeometry(0.34, 10, 8), toon('#2a2a33'), 0, -0.2, 3.0));
+    for (const sd of [-1, 1]) { g.add(lbM(new THREE.SphereGeometry(0.3, 10, 8), toon('#ffffff'), sd * 0.9, 0.9, 2.2)); g.add(lbM(new THREE.SphereGeometry(0.17, 8, 6), toon('#2a2a33'), sd * 0.9, 0.9, 2.45)); }
+  });
+  // paw prints on the plaza
+  { const pw = lbTex(512, 512, (g, w, h) => {
+      g.translate(w / 2, h / 2);
+      const paw = (x, y, a, col) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.ellipse(0, 6, 15, 12, 0, 0, 7); g.fill(); for (const [dx, dy] of [[-15, -12], [-5, -22], [6, -22], [16, -12]]) { g.beginPath(); g.ellipse(dx, dy, 5, 7, 0, 0, 7); g.fill(); } g.restore(); };
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + 0.2; paw(Math.cos(a) * 210, Math.sin(a) * 210, a + Math.PI / 2, k % 2 ? 'rgba(238,143,78,.75)' : 'rgba(90,169,224,.8)'); }
+      for (let k = 0; k < 9; k++) { const a = k * Math.PI * 2 / 9 + 0.5; paw(Math.cos(a) * 140, Math.sin(a) * 140, a + Math.PI / 2, k % 2 ? 'rgba(63,111,168,.7)' : 'rgba(238,143,78,.7)'); }
+    });
+    const pm = new THREE.Mesh(new THREE.CircleGeometry(16.2, 64), new THREE.MeshBasicMaterial({ map: pw, transparent: true, depthWrite: false })); pm.rotation.x = -Math.PI / 2; pm.position.y = 0.05; sc.add(pm); }
+  // BLUEY arch over the northern path
+  { const bt = lbTex(512, 128, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#5aa9e0'); gr.addColorStop(1, '#ee8f4e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.strokeRect(5, 5, w - 10, h - 10);
+      g.fillStyle = '#ffffff'; g.font = 'bold 58px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🐾 BLUEY 🐾', w / 2, h * 0.38); g.font = 'bold 34px sans-serif'; g.fillText('Etkinliği Başladı!', w / 2, h * 0.76);
+    });
+    const arch = new THREE.Group(); arch.add(new THREE.Mesh(new THREE.PlaneGeometry(9, 2.25), new THREE.MeshBasicMaterial({ map: bt, side: THREE.DoubleSide }))); arch.children[0].position.y = 6.3;
+    for (const sd of [-1, 1]) { arch.add(lbM(new THREE.CylinderGeometry(0.16, 0.2, 6.2, 10), toon(sd < 0 ? BL[0] : BL[1]), sd * 4.2, 3.1, 0)); arch.add(lbM(new THREE.SphereGeometry(0.42, 12, 10), toon('#ffd23f'), sd * 4.2, 6.4, 0)); }
+    arch.position.set(0, 0, -17.2); sc.add(arch); }
+  // butterflies in blue and orange
+  (LB.flies || []).forEach((bf, i) => { bf.children.forEach(w => { if (w.material && w.material.color) { w.material = w.material.clone(); w.material.color.set(BL[i % 2 ? 1 : 0]); } }); });
+}
 function lbScenAnim(dt) {
   if (!LB.balloons) return;
   for (const b of LB.balloons) { const u = b.userData; u.a += dt * u.sp; b.position.set(Math.sin(u.a) * u.r, u.h + Math.sin(T * 0.6 + u.a * 3) * 1.4, -Math.cos(u.a) * u.r); b.rotation.y = -u.a; }
@@ -7856,7 +7896,7 @@ function drawMinimap() {
   ctx.fillStyle = '#ffd6ea'; circle(px(0), py(0), 18 * k);
   ctx.fillStyle = '#5cc8ff'; circle(px(ZONES[0][0]), py(ZONES[0][1]), 9 * k);
   ctx.restore();
-  ctx.strokeStyle = 'rgba(58,35,64,.7)'; ctx.lineWidth = 3; rr(X, Y, S, S, 14); ctx.stroke();
+  const byM = blueyMapOn(); ctx.strokeStyle = byM ? '#3f8fd6' : 'rgba(58,35,64,.7)'; ctx.lineWidth = byM ? 5 : 3; rr(X, Y, S, S, 14); ctx.stroke(); if (byM) text('🐾', px(0), py(0) + 5, 14, '#000000', 'center', 700);
   for (const p of LB.places || []) text(p.icon, px(p.pos.x), py(p.pos.z) + 4, 11, '#000000', 'center', 700);
   text('🦆', px(ZONES[0][0]), py(ZONES[0][1]) + 4, 11, '#000000', 'center', 700); text('🌾', px(ZONES[1][0]), py(ZONES[1][1]) + 4, 11, '#000000', 'center', 700); text('🛝', px(ZONES[2][0]), py(ZONES[2][1]) + 4, 11, '#000000', 'center', 700); text('🎡', px(ZONES[3][0]), py(ZONES[3][1]) + 4, 12, '#000000', 'center', 700);
   for (const pe of Object.values(MP.peers || {})) { ctx.fillStyle = '#8b5cf6'; circle(px(pe.av.position.x), py(pe.av.position.z), 3.4); }
