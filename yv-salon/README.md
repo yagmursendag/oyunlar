@@ -166,3 +166,4 @@ Eski sÃ¼rÃ¼mler `versions/` klasÃ¶rÃ¼nde durur; hiÃ§biri silinmez. Her
 | v157 | versions/v157-hafif-bel.html | 👗 Elbiselerde çok hafif bir bel şekli: bel biraz daha ince, kalça düz, etek yumuşakça açılıyor (2 boyutlu ve 3 boyutlu) |
 | v158 | versions/v158-eski-gorunum-2.html | ↩️ Bel şekli denemesi beğenilmedi, elbiseler yine v154 görünümünde |
 | v159 | versions/v159-bluey-harita.html | 🐶 Bluey etkinliği haritası: 7 Aralık'tan Stitch etkinliğine kadar (15 Aralık) kasaba Bluey renklerinde: plazada pati izleri, "BLUEY Etkinliği Başladı!" tabelası, mavi-turuncu bayraklar, Bluey/Bingo/Bandit köpek başlı balonlar, mavi-turuncu kelebekler, mavi harita çerçevesi. Önizleme için adrese ?bluey=1 eklenir |
+| v160 | versions/v160-hazine-avi.html | 🎁 Hazine Avı: lobide her 2-3 dakikada bir şehrin farklı yerlerinde 5 altın kutu çıkar (ışık huzmesi, haritada sarı noktalar, yön oku, 75 saniye süre). Her kutu 20-50 TL verir, hepsini bulursan +150 TL ve +1 elmas |
